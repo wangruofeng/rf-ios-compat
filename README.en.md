@@ -16,7 +16,7 @@ These screenshots show the [demo page](examples/menu.html) in WebKit at 667 × 3
 
 ### 1. Ask your assistant (recommended)
 
-Open your project in Codex or Claude Code and send this prompt. The assistant needs read access to this private GitHub repository.
+Open your project in Codex or Claude Code and send this prompt.
 
 > Install `rf-ios-compat` from https://github.com/wangruofeng/rf-ios-compat in this project only. Keep any existing copy intact. Check that you can read `SKILL.md` and show me how to invoke the skill.
 
@@ -24,7 +24,7 @@ To run the checks, also set up Playwright and the browsers in step 4.
 
 ### 2. Use the skills CLI
 
-Run the [skills CLI](https://github.com/vercel-labs/skills) from your project root with Git, Node.js, npx and authorized Git credentials. List the skills, then choose one installation scope. Check for name conflicts before using `-y` to skip confirmation.
+Run the [skills CLI](https://github.com/vercel-labs/skills) from your project root with Git, Node.js and npx. List the skills, then choose one installation scope. Check for name conflicts before using `-y` to skip confirmation.
 
 ```sh
 # List available skills
