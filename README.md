@@ -1,20 +1,77 @@
 # rf-ios-compat
 
-用 Playwright 对照 WebKit 和 Chromium，在本地检查 iOS 界面兼容性。当前 GitHub 仓库为私有。
+**简体中文** · [English](README.en.md) · [技能说明](skills/rf-ios-compat/SKILL.md) · [MIT](LICENSE)
 
-将所需的 `skills/<名称>/` 目录复制到项目的 `.agents/skills/`，保留子目录。同名目录已存在时先比较内容。重新打开项目后按名称使用。
+用 Playwright 在 WebKit 和 Chromium 中重复同一组触控操作，保存截图和尺寸报告。适合排查手机导航展开后过高、菜单末项无法点到，以及横屏时弹层超出屏幕等问题。
 
-## [rf-ios-compat](skills/rf-ios-compat/SKILL.md)
+**这是桌面浏览器的移动模拟。** 特定 iOS 版本、动态地址栏、安全区、软键盘和 App 内的 WKWebView 仍需真机复核。
 
-Node.js 20+、Playwright、WebKit 和 Chromium。浏览器模拟不能代替真机。
+| 打开菜单 · 浅色 | 滚动到最后一项 · 深色 |
+| --- | --- |
+| ![横屏菜单展开，顶部可见 Overview](docs/menu-open.png) | ![滚动到底部，最后一项 Settings 可见](docs/menu-scroll.png) |
 
-> $rf-ios-compat 对照 WebKit 和 Chromium 检查本地导航栏在手机宽度下的展开、关闭和滚动。
+上图来自[演示页面](examples/menu.html)的 WebKit 实测，视口为 667 × 320 CSS 像素。
 
+## 安装
 
-## 本地验证
-
-在仓库根目录运行以下命令查看用法。浏览器安装方式和复现步骤见上方技能说明。
+仓库目前为私有。使用有访问权限的 GitHub 账号克隆，或直接进入已有的本地仓库。
 
 ```sh
-node skills/rf-ios-compat/scripts/check.mjs --help
+git clone https://github.com/wangruofeng/rf-ios-compat.git
+cd rf-ios-compat
 ```
+
+### 作为技能使用
+
+在 macOS 或 Linux 上，把下面的路径换成已有项目的根目录。脚本仅复制技能文件到 `.agents/skills/rf-ios-compat/`，遇到同名入口或软链接父目录会停止。
+
+```sh
+sh install.sh "/path/to/project"
+```
+
+也可手动复制整个 [rf-ios-compat 目录](skills/rf-ios-compat/) 到项目的 `.agents/skills/` 或 Claude Code 的 `.claude/skills/`。重新打开目标项目，若全局已有同名技能，可明确指定项目内的 `SKILL.md`。升级前比较并备份本地修改，卸载时只移除对应的技能目录。
+
+### 准备浏览器
+
+实际运行需要 Node.js 20+、npm 和 Playwright。检查器先查找当前工作目录中的 Playwright，再查找用户缓存。已有项目依赖时，在该项目根目录执行 `./node_modules/.bin/playwright install webkit chromium`。否则可以独立安装到缓存。
+
+```sh
+npm install --prefix "$HOME/.cache/rf-ios-compat" --no-save playwright
+"$HOME/.cache/rf-ios-compat/node_modules/.bin/playwright" install webkit chromium
+```
+
+## 运行示例
+
+仅使用命令行时可跳过技能安装。以下两个终端都从本仓库根目录开始。第一个终端需要 Python 3，只向本机提供示例页面。
+
+```sh
+python3 -m http.server 8765 --bind 127.0.0.1 --directory examples
+```
+
+在第二个终端运行检查。完成后在第一个终端按 Ctrl+C 停止服务。
+
+```sh
+node skills/rf-ios-compat/scripts/check.mjs http://127.0.0.1:8765/menu.html \
+  --tap .nav-toggle --target '#menu' --items a --count 6 \
+  --max-height 200 --max-item-height 48 --close toggle \
+  --theme both --out .reports
+```
+
+脚本点击菜单按钮，检查六个链接，滚动到底部，试探末项能否被点击，最后再次点击按钮关闭菜单。试探不会打开链接。示例菜单实测高 182 px，每个链接高 44 px。替换成自己的页面时，请按页面的 DOM 和设计要求调整选择器、数量及高度上限。
+
+## 在 Codex 里试试
+
+> $rf-ios-compat 先别改代码。在 WebKit 和 Chromium 里打开本地菜单，检查窄屏和横屏，记录展开高度、末项可点击性及关闭后的截图。
+
+> $rf-ios-compat 只复测 WebKit 的 320 × 568 深色模式。用相同参数比较修复前后的结果，列出仍需在 iPhone 上确认的行为。
+
+## 怎么读结果
+
+- 示例运行 2 个引擎 × 3 种视口 × 2 种主题，共 12 组。默认视口为 390 × 674、320 × 568、667 × 320，DPR 为 3。单独运行某一组可用 `--engine webkit --size 320x568 --theme dark`。
+- 每次运行在 `.reports/` 下新建独立目录。查看 `report.json` 的 `passed`、各组 `errors` 和 `channel`。缺少 Chromium 可执行文件时，脚本会尝试系统 Chrome。
+- 对照 `before` 和 `after` 截图。发生滚动、关闭或错误时，检查相应的 `scroll`、`closed`、`error` 截图。非零退出时先排查依赖、网址和选择器，再判断布局问题。
+- 仅测试获授权的页面。截图和报告可能包含页面内容与访问路径，请保留在本地。运行 `node skills/rf-ios-compat/scripts/check.mjs --help` 查看所有参数。
+
+## 许可证
+
+[MIT License](LICENSE) · © 2026 wangruofeng
