@@ -1,6 +1,6 @@
 # rf-ios-compat
 
-[简体中文](README.md) · **English** · [Skill instructions in Chinese](skills/rf-ios-compat/SKILL.md) · [MIT](LICENSE)
+[简体中文](README.md) · **English** · [Skill instructions in Chinese](skills/rf-ios-compat/SKILL.md) · [MIT](LICENSE) · [v1.0.1](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
 Replay the same touch interactions in WebKit and Chromium with Playwright. Capture screenshots and measurements to investigate oversized menus, unreachable links, and overlays that run off the screen in landscape.
 
@@ -33,10 +33,17 @@ Alternatively, copy the entire [rf-ios-compat directory](skills/rf-ios-compat/) 
 
 ### Set up the browsers
 
-You need Node.js 20+, npm, and Playwright. The checker looks for Playwright in the working directory first, then in the user cache. If your project already has Playwright, run `./node_modules/.bin/playwright install webkit chromium` from that project. Otherwise install it in the cache.
+For a reproducible checkout, use Node.js 20+ and the lockfile at the repository root. The tests use Playwright 1.58.2.
 
 ```sh
-npm install --prefix "$HOME/.cache/rf-ios-compat" --no-save playwright
+npm ci --ignore-scripts
+./node_modules/.bin/playwright install webkit chromium
+```
+
+For a separate target project, follow these steps. You need Node.js 20+, npm, and Playwright. The checker looks for Playwright in the working directory first, then in the user cache. If your project already has Playwright, run `./node_modules/.bin/playwright install webkit chromium` from that project. Otherwise install it in the cache.
+
+```sh
+npm install --prefix "$HOME/.cache/rf-ios-compat" --no-save playwright@1.58.2
 "$HOME/.cache/rf-ios-compat/node_modules/.bin/playwright" install webkit chromium
 ```
 
@@ -59,6 +66,12 @@ node skills/rf-ios-compat/scripts/check.mjs http://127.0.0.1:8765/menu.html \
 
 The checker opens the menu, measures six links, scrolls to the bottom, tests the last link for actionability without navigating, and taps the toggle again to close the menu. The demo measured 182 px tall with 44 px links. Adjust the selectors, item count, and height limits for your own page.
 
+After project installation, run this from the target project root. For Claude Code use `.claude` in place of `.agents`. For a custom location set `RF_IOS_COMPAT_DIR` to the skill directory when following the skill instructions.
+
+```sh
+node .agents/skills/rf-ios-compat/scripts/check.mjs --help
+```
+
 ## Prompts for Codex
 
 > $rf-ios-compat Keep the code unchanged. Test the local menu in WebKit and Chromium at narrow and landscape sizes. Record the open height, last-link reachability, and screenshots after closing.
@@ -67,11 +80,15 @@ The checker opens the menu, measures six links, scrolls to the bottom, tests the
 
 ## Read the results
 
+> Reports can include the site origin, path, error messages, and screenshots. Use synthetic data. Outside this repository, omit `--out` for temporary storage or add your report folder to the target project’s .gitignore. Redact files before sharing.
+
 - The example runs 12 combinations across two engines, three viewports, and two themes. Default viewports are 390 × 674, 320 × 568, and 667 × 320 at DPR 3. To isolate one combination, use `--engine webkit --size 320x568 --theme dark`.
 - Each example run creates a directory under `.reports/`. Read `passed`, each row's `errors`, and `channel` in `report.json`. The checker tries system Chrome if the Chromium executable is missing.
 - Compare the `before` and `after` screenshots. Inspect `scroll`, `closed`, or `error` captures when applicable. On a nonzero exit, check dependencies, URL, and selectors before diagnosing the layout.
 - Test authorized pages only. Keep reports and screenshots local because they may include page content and paths. Run `node skills/rf-ios-compat/scripts/check.mjs --help` for all flags. CLI messages are in Chinese.
 
 ## License
+
+The installer copies the MIT license into every installed skill. When copying manually, include the [license](LICENSE) with each folder.
 
 [MIT License](LICENSE) · © 2026 wangruofeng
