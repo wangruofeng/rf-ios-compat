@@ -14,14 +14,39 @@ These screenshots show the [demo page](examples/menu.html) in WebKit at 667 × 3
 
 ## Install
 
-This repository is private. Clone it with an authorized GitHub account or open your existing checkout.
+### 1. Ask your assistant (recommended)
+
+Open your project in Codex or Claude Code and send this prompt. The assistant needs read access to this private GitHub repository.
+
+> Install `rf-ios-compat` from https://github.com/wangruofeng/rf-ios-compat in this project only. Keep any existing copy intact. Check that you can read `SKILL.md` and show me how to invoke the skill.
+
+To run the checks, also set up Playwright and the browsers in step 4.
+
+### 2. Use the skills CLI
+
+Run the [skills CLI](https://github.com/vercel-labs/skills) from your project root with Git, Node.js, npx and authorized Git credentials. List the skills, then choose one installation scope. Check for name conflicts before using `-y` to skip confirmation.
+
+```sh
+# List available skills
+npx skills add wangruofeng/rf-ios-compat --list
+
+# Current project, Codex
+npx skills add wangruofeng/rf-ios-compat -a codex -y
+
+# Global, Claude Code
+npx skills add wangruofeng/rf-ios-compat -g -a claude-code -y
+```
+
+Use `-g` for all projects. Set `-a` to `codex` or `claude-code`. Start a new session and type `$rf-ios-compat` in Codex or `/rf-ios-compat` in Claude Code.
+
+### 3. Install from source
+
+If you already have a checkout, open its root directory.
 
 ```sh
 git clone https://github.com/wangruofeng/rf-ios-compat.git
 cd rf-ios-compat
 ```
-
-### Install as a skill
 
 On macOS or Linux, replace the path with an existing project root. The installer copies local files to `.agents/skills/rf-ios-compat/`. It stops on an existing destination or a symlinked parent directory.
 
@@ -31,7 +56,7 @@ sh install.sh "/path/to/project"
 
 Alternatively, copy the entire [rf-ios-compat directory](skills/rf-ios-compat/) into the project's `.agents/skills/` or Claude Code's `.claude/skills/`. Start a new session. If a global copy exists, point your agent to the project-local `SKILL.md`. Compare and back up edits before replacing the folder. To uninstall, remove only that folder.
 
-### Set up the browsers
+### 4. Set up the browsers
 
 For a reproducible checkout, use Node.js 20+ and the lockfile at the repository root. The tests use Playwright 1.58.2.
 

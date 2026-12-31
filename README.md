@@ -14,14 +14,39 @@
 
 ## 安装
 
-仓库目前为私有。使用有访问权限的 GitHub 账号克隆，或直接进入已有的本地仓库。
+### 1. 自然语言安装（推荐）
+
+在目标项目里打开 Codex 或 Claude Code，直接发送下面这句话。仓库目前为私有，运行助手的环境需要有 GitHub 仓库读取权限。
+
+> 请从 https://github.com/wangruofeng/rf-ios-compat 安装 `rf-ios-compat` 到当前项目，保留已有的同名技能。安装后检查能否读取 `SKILL.md`，告诉我怎么调用。
+
+要运行兼容性检查，请再按第 4 节准备 Playwright 和浏览器。
+
+### 2. 使用 skills CLI
+
+在目标项目根目录运行 [skills CLI](https://github.com/vercel-labs/skills)。需要 Git、Node.js、npx 和已授权的 Git 凭据。先查看列表，再任选一种安装范围。确认没有同名冲突后再使用 `-y` 跳过确认。
+
+```sh
+# 查看可用技能
+npx skills add wangruofeng/rf-ios-compat --list
+
+# 当前项目，Codex
+npx skills add wangruofeng/rf-ios-compat -a codex -y
+
+# 全局，Claude Code
+npx skills add wangruofeng/rf-ios-compat -g -a claude-code -y
+```
+
+`-g` 表示所有项目可用。按需将 `-a` 后的值换成 `codex` 或 `claude-code`。重新打开会话，在 Codex 输入 `$rf-ios-compat`，或在 Claude Code 输入 `/rf-ios-compat`。
+
+### 3. 从本地源码安装
+
+已有仓库副本时，直接进入仓库根目录。
 
 ```sh
 git clone https://github.com/wangruofeng/rf-ios-compat.git
 cd rf-ios-compat
 ```
-
-### 作为技能使用
 
 在 macOS 或 Linux 上，把下面的路径换成已有项目的根目录。脚本仅复制技能文件到 `.agents/skills/rf-ios-compat/`，遇到同名入口或软链接父目录会停止。
 
@@ -31,7 +56,7 @@ sh install.sh "/path/to/project"
 
 也可手动复制整个 [rf-ios-compat 目录](skills/rf-ios-compat/) 到项目的 `.agents/skills/` 或 Claude Code 的 `.claude/skills/`。重新打开目标项目，若全局已有同名技能，可明确指定项目内的 `SKILL.md`。升级前比较并备份本地修改，卸载时只移除对应的技能目录。
 
-### 准备浏览器
+### 4. 准备浏览器
 
 在本仓库运行示例时，建议使用 Node.js 20+ 和根目录的锁文件安装。测试版本为 Playwright 1.58.2。
 
